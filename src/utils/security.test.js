@@ -25,8 +25,12 @@ assert(isHoneypotTriggered('  spam  '), 'Honeypot con spazi viene intercettato')
 // 2. Validate Name (Nome e cognome)
 assert(validateName('Marco Rossi').valid, 'Nome e cognome validi');
 assert(validateName('Maria Chiara De Luca').valid, 'Nome e cognome composti validi');
+assert(validateName("Luca D'Angelo").valid, 'Nome con apostrofo valido');
+assert(validateName('Anna-Maria Bianchi').valid, 'Nome con trattino valido');
 assert(!validateName('Marco').valid, 'Solo nome senza cognome rifiutato');
 assert(!validateName('M').valid, 'Nome troppo corto rifiutato');
+assert(!validateName('Mario123 Rossi').valid, 'Nome con numeri rifiutato');
+assert(!validateName('Test11 Dic1').valid, 'Nome e cognome con numeri rifiutato');
 assert(!validateName('http://spam.ru test').valid, 'Nome con link http rifiutato');
 assert(!validateName('Guarda www.test.com').valid, 'Nome con www rifiutato');
 assert(!validateName('12345 67890').valid, 'Nome senza lettere rifiutato');

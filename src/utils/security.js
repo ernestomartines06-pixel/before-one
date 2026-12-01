@@ -31,13 +31,23 @@ export function validateName(name) {
     return { valid: false, error: 'Inserisci solo nome e cognome reali (senza link o simboli).' };
   }
 
+  // Niente numeri in nome e cognome
+  if (/\d/.test(trimmed)) {
+    return { valid: false, error: 'Nome e cognome non possono contenere numeri.' };
+  }
+
+  // Consenti solo lettere (anche accentate), spazi, apostrofi e trattini
+  if (!/^[\p{L}'’.\-\s]+$/u.test(trimmed)) {
+    return { valid: false, error: 'Inserisci solo lettere per nome e cognome.' };
+  }
+
   const parts = trimmed.split(' ').filter(Boolean);
   if (parts.length < 2) {
     return { valid: false, error: 'Inserisci sia il nome che il cognome.' };
   }
 
   // Ogni parte deve contenere almeno una lettera
-  if (parts.some((p) => !/[a-zA-ZÀ-ÿ]/.test(p))) {
+  if (parts.some((p) => !/\p{L}/u.test(p))) {
     return { valid: false, error: 'Inserisci nome e cognome validi.' };
   }
 
