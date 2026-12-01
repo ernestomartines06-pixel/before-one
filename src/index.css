@@ -947,6 +947,17 @@ body {
   align-items: start;
   margin: 22px 0 32px;
 }
+.goal--list {
+  grid-template-columns: 1fr;
+}
+.goal--list .goal-options {
+  gap: 10px;
+}
+.goal--list .option {
+  justify-content: space-between;
+  min-height: 58px;
+  padding: 0 18px;
+}
 .goal-figure {
   position: relative;
   overflow: hidden;

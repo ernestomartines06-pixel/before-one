@@ -1,7 +1,6 @@
 import { useRef, useState } from 'react';
 import { Camera, Check, ChevronLeft, X, Lock, Loader2 } from 'lucide-react';
 import { GOALS, BOOKING_URL, PRIVACY_URL, TURNSTILE_SITE_KEY } from '../config';
-import { WhatsAppIcon } from './icons';
 import Turnstile from './Turnstile';
 import CompareSlider from './CompareSlider';
 import { validateImageFile, validateName, validateEmail, validatePhone } from '../utils/security';
@@ -143,9 +142,6 @@ export function PhotoStep({ onPhoto }) {
 }
 
 export function GoalStep({ photoUrl, goal, onChangePhoto, onPick }) {
-  const [hover, setHover] = useState(null);
-  const shown = GOALS.find((g) => g.id === (hover ?? goal));
-
   return (
     <div className="fstep">
       <div className="photo-chip">
@@ -154,24 +150,10 @@ export function GoalStep({ photoUrl, goal, onChangePhoto, onPick }) {
         <button type="button" className="link" onClick={onChangePhoto}>Cambia</button>
       </div>
 
-      <h1 className="h2">Su cosa vorresti vedere il cambiamento maggiore?</h1>
+      <h1 className="h2">Quanti kg vuoi perdere?</h1>
 
-      <div className="goal">
-        <div className="goal-figure" aria-hidden="true">
-          <img src="/media/hero-poster.webp" alt="" />
-          {shown && (
-            <span
-              className="goal-zone"
-              style={{
-                top: `${shown.zone.top}%`,
-                height: `${shown.zone.height}%`,
-                left: `${shown.zone.left}%`,
-                width: `${shown.zone.width}%`,
-              }}
-            />
-          )}
-        </div>
-        <div className="goal-options" role="radiogroup" aria-label="Zona da simulare">
+      <div className="goal goal--list">
+        <div className="goal-options" role="radiogroup" aria-label="Quanti kg vuoi perdere?">
           {GOALS.map((g) => (
             <button
               key={g.id}
@@ -180,11 +162,9 @@ export function GoalStep({ photoUrl, goal, onChangePhoto, onPick }) {
               aria-checked={goal === g.id}
               className="option"
               onClick={() => onPick(g.id)}
-              onPointerEnter={(e) => e.pointerType === 'mouse' && setHover(g.id)}
-              onPointerLeave={() => setHover(null)}
             >
+              <span>{g.label}</span>
               <span className="option-dot" aria-hidden="true" />
-              {g.label}
             </button>
           ))}
         </div>
@@ -247,7 +227,7 @@ export function ContactStep({ photoUrl, goal, lead, setLead, onEdit, onSubmit })
         </div>
         <div className="ready-text">
           <p><strong>Foto pronta</strong></p>
-          <p>Zona: {goal}</p>
+          <p>Obiettivo: -{goal}</p>
           <button type="button" className="link" onClick={onEdit}>Modifica</button>
         </div>
       </div>
@@ -358,8 +338,7 @@ export function ContactStep({ photoUrl, goal, lead, setLead, onEdit, onSubmit })
 
       <div className="fstep-action">
         <button type="submit" className="btn btn-primary btn-block" aria-disabled={!valid}>
-          <WhatsAppIcon className="wa-in-btn" />
-          Mandami il mio prima e dopo
+          Crea la mia simulazione
         </button>
         <p className="micro">Senza il consenso facoltativo ti scriviamo solo per inviarti la simulazione.</p>
       </div>
@@ -376,7 +355,7 @@ export function ProcessingStep({ photoUrl, stage }) {
         <img src={photoUrl} alt="La tua foto in elaborazione" />
         <span className="scan scan--slow" aria-hidden="true" />
       </div>
-      <h1 className="h2" aria-live="polite">Stiamo creando la tua simulazione…</h1>
+      <h1 className="h2" aria-live="polite">L’elaborazione richiede 15–20 secondi. Non chiudere la pagina.</h1>
       <ol className="stages">
         {STAGES.map((s, i) => (
           <li key={s} className={i < stage ? 'is-done' : i === stage ? 'is-active' : ''}>
@@ -385,7 +364,6 @@ export function ProcessingStep({ photoUrl, stage }) {
           </li>
         ))}
       </ol>
-      <p className="micro">L’elaborazione richiede in genere 15–25 secondi. Non chiudere la pagina.</p>
     </div>
   );
 }

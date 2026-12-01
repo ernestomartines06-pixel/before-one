@@ -29,13 +29,13 @@ export function pickHeadline() {
   return HEADLINES[key] ? { key, text: HEADLINES[key] } : { key: 'a', text: HEADLINES.a };
 }
 
-// Zone selezionabili nello step obiettivo, con l'area evidenziata sulla figura (in % dell'immagine)
+// Opzioni selezionabili nello step obiettivo ("Quanti kg vuoi perdere?")
 export const GOALS = [
-  { id: 'Pancia', label: 'Pancia', zone: { top: 42.5, height: 12, left: 33, width: 34 } },
-  { id: 'Girovita', label: 'Girovita', zone: { top: 40, height: 9, left: 30, width: 40 } },
-  { id: 'Fianchi', label: 'Fianchi', zone: { top: 50.5, height: 10, left: 28, width: 44 } },
-  { id: 'Gambe', label: 'Gambe', zone: { top: 60, height: 34, left: 30, width: 40 } },
-  { id: 'Silhouette generale', label: 'Silhouette generale', zone: { top: 9, height: 86, left: 21, width: 58 } },
+  { id: '5kg', label: '5kg' },
+  { id: '10kg', label: '10kg' },
+  { id: '15kg', label: '15kg' },
+  { id: '20kg', label: '20kg' },
+  { id: '25kg', label: '25kg' },
 ];
 
 export const DISCLAIMER_SHORT = 'Persona e simulazione generate con IA. Immagine illustrativa, non una garanzia di risultato.';
