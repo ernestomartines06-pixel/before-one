@@ -4,6 +4,7 @@ import { FunnelShell, PhotoStep, GoalStep, ContactStep, ProcessingStep, DoneStep
 import { WEBHOOK_URL, WEBHOOK_SECRET, RATE_LIMIT_MINUTES, META_PIXEL_ID, pickHeadline } from './config';
 import { isHoneypotTriggered, checkRateLimit, recordSubmission } from './utils/security';
 import { initMetaPixel, trackPixelEvent } from './utils/pixel';
+import { compressImageForUpload } from './utils/image';
 
 // Helper per il tracciamento Meta Pixel: solo eventi tecnici, mai dati ricavati dalla foto
 const trackEvent = (eventName, isCustom = true) => {
@@ -100,32 +101,43 @@ export default function App() {
     let sendPromise = Promise.resolve();
 
     if (!isBot) {
-      // Registra submission nel localStorage
-      recordSubmission(lead.phone);
+      const sendToBackend = async () => {
+        const formData = new FormData();
+        formData.append('name', lead.name.trim());
+        formData.append('phone', `${lead.prefix}${lead.phone.replace(/\D/g, '')}`);
+        formData.append('goal', goal);
+        formData.append('privacy_consent', lead.privacy);
+        formData.append('marketing_consent', lead.marketing);
 
-      const formData = new FormData();
-      formData.append('name', lead.name.trim());
-      formData.append('phone', `${lead.prefix}${lead.phone.replace(/\D/g, '')}`);
-      formData.append('goal', goal);
-      formData.append('privacy_consent', lead.privacy);
-      formData.append('marketing_consent', lead.marketing);
-      if (photo?.file) formData.append('photo', photo.file);
+        if (photo?.file) {
+          const optimizedPhoto = await compressImageForUpload(photo.file);
+          formData.append('photo', optimizedPhoto, optimizedPhoto.name || 'photo.jpg');
+        }
 
-      // Metadati di sicurezza per Make.com
-      formData.append('honeypot', '');
-      formData.append('secret_token', WEBHOOK_SECRET);
-      if (lead.turnstileToken) {
-        formData.append('turnstile_token', lead.turnstileToken);
-      }
-      formData.append('client_timestamp', new Date().toISOString());
+        // Metadati di sicurezza per proxy Vercel / Make.com
+        formData.append('honeypot', '');
+        formData.append('secret_token', WEBHOOK_SECRET);
+        if (lead.turnstileToken) {
+          formData.append('turnstile_token', lead.turnstileToken);
+        }
+        formData.append('client_timestamp', new Date().toISOString());
 
-      if (WEBHOOK_URL) {
-        sendPromise = fetch(WEBHOOK_URL, { method: 'POST', body: formData }).catch((e) =>
-          console.warn("Webhook error (normale se l'URL è finto o in test):", e)
-        );
-      } else {
-        console.warn('[Config] VITE_WEBHOOK_URL non configurato: invio webhook saltato.');
-      }
+        const proxyRes = await fetch('/api/submit', { method: 'POST', body: formData });
+        if (proxyRes.status === 404 && import.meta.env.DEV && WEBHOOK_URL) {
+          return fetch(WEBHOOK_URL, { method: 'POST', body: formData });
+        }
+        if (!proxyRes.ok) {
+          const errText = await proxyRes.text().catch(() => '');
+          throw new Error(`Submit failed (${proxyRes.status}): ${errText}`);
+        }
+        return proxyRes;
+      };
+
+      sendPromise = sendToBackend()
+        .then(() => {
+          recordSubmission(lead.phone);
+        })
+        .catch((e) => console.warn('Errore invio lead:', e));
     } else {
       console.warn('[Security] Bot intercettato tramite Honeypot. Invio Webhook bloccato (silent drop).');
     }

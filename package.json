@@ -8,7 +8,7 @@
     "build": "vite build",
     "lint": "eslint .",
     "preview": "vite preview",
-    "test": "node src/utils/security.test.js"
+    "test": "node src/utils/security.test.js && node src/utils/submit.test.js"
   },
   "dependencies": {
     "lucide-react": "^1.46.0",

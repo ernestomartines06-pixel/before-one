@@ -10,32 +10,25 @@ cp .env.example .env.local
 npm run dev
 ```
 
-## Variabili d'ambiente (Vercel / `.env.local`)
+*(Per testare in locale anche la Serverless Function `/api/submit`, usa `npx vercel dev`.)*
 
-| Variabile | Obbligatoria | Descrizione |
+## Variabili d'ambiente su Vercel
+
+| Variabile | Tipo su Vercel | Descrizione |
 |---|---|---|
-| `VITE_WEBHOOK_URL` | Sì | URL Webhook di Make.com (`multipart/form-data`) |
-| `VITE_WEBHOOK_SECRET` | Consigliata | Chiave condivisa inviata nel campo `secret_token` |
-| `VITE_BOOKING_URL` | Sì | URL reale del calendario prenotazione nello step finale |
-| `VITE_META_PIXEL_ID` | Opzionale | ID Meta Pixel (eventi solo tecnici, zero dati dalla foto) |
-| `VITE_TURNSTILE_SITE_KEY` | Opzionale | Site Key Cloudflare Turnstile nello step contatti |
-| `VITE_PRIVACY_URL` | Opzionale | Override link Privacy Policy |
-| `VITE_COOKIE_URL` | Opzionale | Override link Cookie Policy |
+| `WEBHOOK_URL` *(o `VITE_WEBHOOK_URL`)* | Secret / Config | URL Webhook Make.com chiamato server-side da `/api/submit` |
+| `WEBHOOK_SECRET` *(o `VITE_WEBHOOK_SECRET`)* | Secret / Config | Chiave condivisa inviata nel campo `secret_token` |
+| `TURNSTILE_SECRET_KEY` | **Secret** | Secret Key Cloudflare Turnstile verificata lato server in `/api/submit` |
+| `VITE_TURNSTILE_SITE_KEY` | Config | Site Key Cloudflare Turnstile nel form contatti |
+| `VITE_BOOKING_URL` | Config | URL reale del calendario prenotazione nello step finale |
+| `VITE_META_PIXEL_ID` | Config | ID Meta Pixel (eventi solo tecnici, zero dati dalla foto) |
+| `VITE_PRIVACY_URL` | Config | Override link Privacy Policy |
+| `VITE_COOKIE_URL` | Config | Override link Cookie Policy |
 
-## Payload inviato al Webhook Make.com
+## Architettura invio (`/api/submit`)
 
-Il frontend invia una richiesta `POST` con `FormData` (`multipart/form-data`):
-
-- `name`: nome utente
-- `phone`: prefisso + numero (solo cifre, es. `+393331234567`)
-- `goal`: zona scelta (`Pancia`, `Girovita`, `Fianchi`, `Gambe`, `Silhouette generale`)
-- `privacy_consent`: `"true"` / `"false"`
-- `marketing_consent`: `"true"` / `"false"`
-- `photo`: file immagine validato (min 30 KB, max 15 MB, min 250x350 px)
-- `honeypot`: stringa vuota (se popolato, la richiesta viene bloccata lato client)
-- `secret_token`: valore di `VITE_WEBHOOK_SECRET`
-- `turnstile_token`: token Cloudflare Turnstile (presente se `VITE_TURNSTILE_SITE_KEY` è configurato)
-- `client_timestamp`: timestamp ISO-8601
+1. Il browser ridimensiona/comprime la foto lato client (max 1600px JPEG, senza EXIF) e invia il `FormData` in same-origin a `POST /api/submit`.
+2. La Vercel Serverless Function (`api/submit.js`) verifica l'honeypot e il token Cloudflare Turnstile (se `TURNSTILE_SECRET_KEY` è configurato), poi inoltra server-to-server a Make.com (`multipart/form-data`) evitando blocchi CORS/WAF sui browser degli utenti.
 
 ## Test, Lint e Build
 
