@@ -4,7 +4,7 @@ import { GOALS, BOOKING_URL, PRIVACY_URL, TURNSTILE_SITE_KEY } from '../config';
 import { WhatsAppIcon } from './icons';
 import Turnstile from './Turnstile';
 import CompareSlider from './CompareSlider';
-import { validateImageFile, validateName, validatePhone } from '../utils/security';
+import { validateImageFile, validateName, validateEmail, validatePhone } from '../utils/security';
 
 const PROGRESS = [
   { id: 'photo', label: 'Foto' },
@@ -196,17 +196,19 @@ export function GoalStep({ photoUrl, goal, onChangePhoto, onPick }) {
 export function ContactStep({ photoUrl, goal, lead, setLead, onEdit, onSubmit }) {
   const [touched, setTouched] = useState({});
   const nameValidation = validateName(lead.name);
+  const emailValidation = validateEmail(lead.email);
   const phoneValidation = validatePhone(lead.prefix, lead.phone);
   const nameOk = nameValidation.valid;
+  const emailOk = emailValidation.valid;
   const phoneOk = phoneValidation.valid;
   const turnstileOk = !TURNSTILE_SITE_KEY || Boolean(lead.turnstileToken);
-  const valid = nameOk && phoneOk && lead.privacy && turnstileOk;
+  const valid = nameOk && emailOk && phoneOk && lead.privacy && turnstileOk;
   const set = (k) => (e) => setLead({ ...lead, [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value });
   const blur = (k) => () => setTouched((t) => ({ ...t, [k]: true }));
 
   const submit = (e) => {
     e.preventDefault();
-    setTouched({ name: true, phone: true, privacy: true, turnstile: true });
+    setTouched({ name: true, email: true, phone: true, privacy: true, turnstile: true });
     if (valid) onSubmit();
   };
 
@@ -255,18 +257,35 @@ export function ContactStep({ photoUrl, goal, lead, setLead, onEdit, onSubmit })
 
       <div className="fields">
         <label className="field">
-          <span className="field-label">Nome</span>
+          <span className="field-label">Nome e cognome</span>
           <input
             type="text"
-            autoComplete="given-name"
-            placeholder="Come ti chiami?"
+            autoComplete="name"
+            placeholder="Es. Giulia Rossi"
             value={lead.name}
             onChange={set('name')}
             onBlur={blur('name')}
             aria-invalid={touched.name && !nameOk}
           />
           {touched.name && !nameOk && (
-            <span className="field-error">{nameValidation.error || 'Scrivi il tuo nome.'}</span>
+            <span className="field-error">{nameValidation.error || 'Inserisci nome e cognome.'}</span>
+          )}
+        </label>
+
+        <label className="field">
+          <span className="field-label">Email</span>
+          <input
+            type="email"
+            inputMode="email"
+            autoComplete="email"
+            placeholder="nome@esempio.it"
+            value={lead.email}
+            onChange={set('email')}
+            onBlur={blur('email')}
+            aria-invalid={touched.email && !emailOk}
+          />
+          {touched.email && !emailOk && (
+            <span className="field-error">{emailValidation.error || 'Inserisci un’email valida.'}</span>
           )}
         </label>
 

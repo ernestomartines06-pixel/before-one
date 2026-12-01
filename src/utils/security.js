@@ -12,28 +12,52 @@ export function isHoneypotTriggered(value) {
 }
 
 /**
- * Valida il nome dell'utente per prevenire spam, iniezioni o stringhe malevole.
+ * Valida nome e cognome dell'utente per prevenire spam, iniezioni o stringhe incomplete.
  */
 export function validateName(name) {
-  if (!name || typeof name !== 'string') return { valid: false, error: 'Scrivi il tuo nome.' };
-  const trimmed = name.trim();
+  if (!name || typeof name !== 'string') return { valid: false, error: 'Scrivi nome e cognome.' };
+  const trimmed = name.trim().replace(/\s+/g, ' ');
 
-  if (trimmed.length < 2) {
-    return { valid: false, error: 'Il nome deve contenere almeno 2 caratteri.' };
+  if (trimmed.length < 4) {
+    return { valid: false, error: 'Inserisci nome e cognome.' };
   }
-  if (trimmed.length > 50) {
-    return { valid: false, error: 'Il nome è troppo lungo.' };
+  if (trimmed.length > 80) {
+    return { valid: false, error: 'Nome e cognome sono troppo lunghi.' };
   }
 
   // Rifiuto URL, link o caratteri sospetti tipici di spambot
-  const spamRegex = /(https?:\/\/|www\.|\.com|\.it|\.ru|\.xyz|<|>|\{|\}|bit\.ly|t\.me)/i;
+  const spamRegex = /(https?:\/\/|www\.|\.com|\.it|\.ru|\.xyz|<|>|\{|\}|bit\.ly|t\.me|@)/i;
   if (spamRegex.test(trimmed)) {
-    return { valid: false, error: 'Inserisci solo il tuo nome reale (senza link o simboli).' };
+    return { valid: false, error: 'Inserisci solo nome e cognome reali (senza link o simboli).' };
   }
 
-  // Deve contenere almeno una lettera
-  if (!/[a-zA-ZÀ-ÿ]/.test(trimmed)) {
-    return { valid: false, error: 'Inserisci un nome valido.' };
+  const parts = trimmed.split(' ').filter(Boolean);
+  if (parts.length < 2) {
+    return { valid: false, error: 'Inserisci sia il nome che il cognome.' };
+  }
+
+  // Ogni parte deve contenere almeno una lettera
+  if (parts.some((p) => !/[a-zA-ZÀ-ÿ]/.test(p))) {
+    return { valid: false, error: 'Inserisci nome e cognome validi.' };
+  }
+
+  return { valid: true, error: null };
+}
+
+/**
+ * Valida l'indirizzo email dell'utente.
+ */
+export function validateEmail(email) {
+  if (!email || typeof email !== 'string') return { valid: false, error: 'Inserisci la tua email.' };
+  const trimmed = email.trim();
+
+  if (trimmed.length > 120) {
+    return { valid: false, error: 'L’indirizzo email è troppo lungo.' };
+  }
+
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+  if (!emailRegex.test(trimmed)) {
+    return { valid: false, error: 'Controlla l’indirizzo email (es. nome@esempio.it).' };
   }
 
   return { valid: true, error: null };

@@ -2,6 +2,7 @@
 import {
   isHoneypotTriggered,
   validateName,
+  validateEmail,
   validatePhone
 } from './security.js';
 
@@ -21,13 +22,20 @@ assert(!isHoneypotTriggered(undefined), 'Honeypot undefined è valido');
 assert(isHoneypotTriggered('bot-text'), 'Honeypot con testo viene intercettato');
 assert(isHoneypotTriggered('  spam  '), 'Honeypot con spazi viene intercettato');
 
-// 2. Validate Name
-assert(validateName('Marco').valid, 'Nome normale valido');
-assert(validateName('Maria Chiara').valid, 'Nome composto valido');
+// 2. Validate Name (Nome e cognome)
+assert(validateName('Marco Rossi').valid, 'Nome e cognome validi');
+assert(validateName('Maria Chiara De Luca').valid, 'Nome e cognome composti validi');
+assert(!validateName('Marco').valid, 'Solo nome senza cognome rifiutato');
 assert(!validateName('M').valid, 'Nome troppo corto rifiutato');
-assert(!validateName('http://spam.ru').valid, 'Nome con link http rifiutato');
+assert(!validateName('http://spam.ru test').valid, 'Nome con link http rifiutato');
 assert(!validateName('Guarda www.test.com').valid, 'Nome con www rifiutato');
-assert(!validateName('12345').valid, 'Nome senza lettere rifiutato');
+assert(!validateName('12345 67890').valid, 'Nome senza lettere rifiutato');
+
+// 2b. Validate Email
+assert(validateEmail('giulia.rossi@example.it').valid, 'Email valida');
+assert(!validateEmail('').valid, 'Email vuota rifiutata');
+assert(!validateEmail('giulia@').valid, 'Email incompleta rifiutata');
+assert(!validateEmail('giulia.rossi.it').valid, 'Email senza @ rifiutata');
 
 // 3. Validate Phone
 assert(validatePhone('+39', '3401234567').valid, 'Cellulare italiano valido');

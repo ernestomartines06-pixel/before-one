@@ -22,6 +22,7 @@ export default function App() {
   const [afterUrl, setAfterUrl] = useState(null);
   const [lead, setLead] = useState({
     name: '',
+    email: '',
     prefix: '+39',
     phone: '',
     privacy: false,
@@ -105,7 +106,8 @@ export default function App() {
     if (!isBot) {
       const sendToBackend = async () => {
         const formData = new FormData();
-        formData.append('name', lead.name.trim());
+        formData.append('name', lead.name.trim().replace(/\s+/g, ' '));
+        formData.append('email', lead.email.trim().toLowerCase());
         formData.append('phone', `${lead.prefix}${lead.phone.replace(/\D/g, '')}`);
         formData.append('goal', goal);
         formData.append('privacy_consent', lead.privacy);
