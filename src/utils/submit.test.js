@@ -56,9 +56,30 @@ delete process.env.TURNSTILE_SECRET_KEY;
   const json = await res.json();
 
   assert(res.status === 200 && json.ok === true, 'Inoltro a Make riuscito');
+  assert(json.afterUrl === null, 'Fallback asincrono quando Make risponde Accepted');
   assert(forwardedUrl === 'https://hook.eu1.make.com/test', 'URL Make corretto');
   assert(forwardedSecret === 'bo_sec_funnel_v1', 'Secret token inserito');
   assert(forwardedPhotoName === 'test.jpg', 'Foto inoltrata con filename');
+}
+
+// 2b. Test inoltro con Webhook Response JSON da Make (afterUrl)
+{
+  global.fetch = async () =>
+    Response.json({ afterUrl: 'https://replicate.delivery/pbxt/example/out.jpg' }, { status: 200 });
+
+  const fd = new FormData();
+  fd.append('name', 'Giulia');
+  fd.append('phone', '+393331234567');
+  fd.append('honeypot', '');
+
+  const req = new Request('https://example.com/api/submit', { method: 'POST', body: fd });
+  const res = await POST(req);
+  const json = await res.json();
+
+  assert(
+    res.status === 200 && json.ok === true && json.afterUrl === 'https://replicate.delivery/pbxt/example/out.jpg',
+    'Estrazione afterUrl da Webhook Response Make riuscita'
+  );
 }
 
 // 3. Test Turnstile server-side failure -> 403 senza chiamare Make

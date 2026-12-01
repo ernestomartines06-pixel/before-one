@@ -501,6 +501,56 @@ body {
   line-height: 1.4;
   color: var(--ink-2);
 }
+.compare--result {
+  width: 100%;
+  margin-top: 20px;
+}
+.compare--result .compare-stage {
+  aspect-ratio: 3 / 4;
+  background: var(--studio);
+}
+.compare--result .compare-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.compare-stage.is-fade {
+  cursor: pointer;
+}
+.compare-fade-before {
+  opacity: 1;
+  transition: opacity 0.9s var(--ease);
+}
+.compare-fade-before.is-hidden {
+  opacity: 0;
+}
+.compare-modes {
+  display: inline-flex;
+  gap: 4px;
+  padding: 4px;
+  margin-bottom: 12px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: #fff;
+}
+.compare-mode-btn {
+  border: 0;
+  background: transparent;
+  color: var(--ink-2);
+  font: inherit;
+  font-size: 0.84375rem;
+  font-weight: 600;
+  padding: 7px 16px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background-color 0.2s var(--ease), color 0.2s var(--ease);
+}
+.compare-mode-btn.is-active {
+  background: var(--ink);
+  color: #fff;
+}
 
 /* Privacy */
 .promises {

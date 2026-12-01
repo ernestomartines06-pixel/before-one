@@ -3,6 +3,7 @@ import { Camera, Check, ChevronLeft, X, Lock, Loader2 } from 'lucide-react';
 import { GOALS, BOOKING_URL, PRIVACY_URL, TURNSTILE_SITE_KEY } from '../config';
 import { WhatsAppIcon } from './icons';
 import Turnstile from './Turnstile';
+import CompareSlider from './CompareSlider';
 import { validateImageFile, validateName, validatePhone } from '../utils/security';
 
 const PROGRESS = [
@@ -365,19 +366,42 @@ export function ProcessingStep({ photoUrl, stage }) {
           </li>
         ))}
       </ol>
+      <p className="micro">L’elaborazione richiede in genere 15–25 secondi. Non chiudere la pagina.</p>
     </div>
   );
 }
 
-export function DoneStep({ name, phone, onBook }) {
+export function DoneStep({ name, phone, beforeUrl, afterUrl, onBook }) {
+  const [previewFailed, setPreviewFailed] = useState(false);
   const isExternalBooking = /^https?:\/\//i.test(BOOKING_URL);
+  const firstName = name.trim().split(' ')[0];
+  const showCompare = Boolean(beforeUrl && afterUrl && !previewFailed);
+
   return (
     <div className="fstep fstep--center">
-      <span className="done-mark" aria-hidden="true"><Check strokeWidth={2.5} /></span>
-      <h1 className="h2">Fatto, {name.trim().split(' ')[0]}.</h1>
-      <p className="fstep-sub">
-        La tua simulazione arriverà su WhatsApp al numero <strong className="nowrap">{phone}</strong>.
-      </p>
+      {showCompare ? (
+        <>
+          <h1 className="h2">Ecco la tua simulazione, {firstName}.</h1>
+          <p className="fstep-sub">
+            Trascina la barra o usa la dissolvenza per confrontare prima e dopo. Riceverai una copia anche su WhatsApp al numero{' '}
+            <strong className="nowrap">{phone}</strong>.
+          </p>
+          <CompareSlider
+            beforeSrc={beforeUrl}
+            afterSrc={afterUrl}
+            allowFadeMode
+            onImageError={() => setPreviewFailed(true)}
+          />
+        </>
+      ) : (
+        <>
+          <span className="done-mark" aria-hidden="true"><Check strokeWidth={2.5} /></span>
+          <h1 className="h2">Fatto, {firstName}.</h1>
+          <p className="fstep-sub">
+            La tua simulazione arriverà su WhatsApp al numero <strong className="nowrap">{phone}</strong>.
+          </p>
+        </>
+      )}
 
       <div className="bridge">
         <h2 className="h3">Vuoi scoprire se Before One è adatto al tuo caso?</h2>

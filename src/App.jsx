@@ -19,6 +19,7 @@ export default function App() {
   const [step, setStep] = useState('landing');
   const [photo, setPhoto] = useState(null); // { file, url }
   const [goal, setGoal] = useState('');
+  const [afterUrl, setAfterUrl] = useState(null);
   const [lead, setLead] = useState({
     name: '',
     prefix: '+39',
@@ -94,6 +95,7 @@ export default function App() {
     go('processing');
     trackEvent('Lead', false);
     setStage(0);
+    setAfterUrl(null);
 
     // 2. Controllo Honeypot: se compilato, esegui silent drop senza chiamare Webhook / Replicate
     const isBot = isHoneypotTriggered(lead.website);
@@ -124,18 +126,22 @@ export default function App() {
 
         const proxyRes = await fetch('/api/submit', { method: 'POST', body: formData });
         if (proxyRes.status === 404 && import.meta.env.DEV && WEBHOOK_URL) {
-          return fetch(WEBHOOK_URL, { method: 'POST', body: formData });
+          const devRes = await fetch(WEBHOOK_URL, { method: 'POST', body: formData });
+          return devRes.json().catch(() => ({}));
         }
         if (!proxyRes.ok) {
           const errText = await proxyRes.text().catch(() => '');
           throw new Error(`Submit failed (${proxyRes.status}): ${errText}`);
         }
-        return proxyRes;
+        return proxyRes.json().catch(() => ({}));
       };
 
       sendPromise = sendToBackend()
-        .then(() => {
+        .then((data) => {
           recordSubmission(lead.phone);
+          if (data?.afterUrl) {
+            setAfterUrl(data.afterUrl);
+          }
         })
         .catch((e) => console.warn('Errore invio lead:', e));
     } else {
@@ -182,7 +188,13 @@ export default function App() {
       )}
       {step === 'processing' && <ProcessingStep photoUrl={photo?.url} stage={stage} />}
       {step === 'done' && (
-        <DoneStep name={lead.name} phone={fullPhone} onBook={() => trackEvent('AppointmentClicked')} />
+        <DoneStep
+          name={lead.name}
+          phone={fullPhone}
+          beforeUrl={photo?.url}
+          afterUrl={afterUrl}
+          onBook={() => trackEvent('AppointmentClicked')}
+        />
       )}
     </FunnelShell>
   );
