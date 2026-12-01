@@ -195,7 +195,6 @@ export default function App() {
           phone={fullPhone}
           beforeUrl={photo?.url}
           afterUrl={afterUrl}
-          onBook={() => trackEvent('AppointmentClicked')}
         />
       )}
     </FunnelShell>

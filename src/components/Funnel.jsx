@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { Camera, Check, ChevronLeft, X, Lock, Loader2 } from 'lucide-react';
-import { GOALS, BOOKING_URL, PRIVACY_URL, TURNSTILE_SITE_KEY } from '../config';
+import { GOALS, PRIVACY_URL, TURNSTILE_SITE_KEY } from '../config';
 import Turnstile from './Turnstile';
 import CompareSlider from './CompareSlider';
 import { validateImageFile, validateName, validateEmail, validatePhone } from '../utils/security';
@@ -368,9 +368,8 @@ export function ProcessingStep({ photoUrl, stage }) {
   );
 }
 
-export function DoneStep({ name, phone, beforeUrl, afterUrl, onBook }) {
+export function DoneStep({ name, phone, beforeUrl, afterUrl }) {
   const [previewFailed, setPreviewFailed] = useState(false);
-  const isExternalBooking = /^https?:\/\//i.test(BOOKING_URL);
   const firstName = name.trim().split(' ')[0];
   const showCompare = Boolean(beforeUrl && afterUrl && !previewFailed);
 
@@ -380,8 +379,7 @@ export function DoneStep({ name, phone, beforeUrl, afterUrl, onBook }) {
         <>
           <h1 className="h2">Ecco la tua simulazione, {firstName}.</h1>
           <p className="fstep-sub">
-            Trascina la barra o usa la dissolvenza per confrontare prima e dopo. Riceverai una copia anche su WhatsApp al numero{' '}
-            <strong className="nowrap">{phone}</strong>.
+            Trascina la barra a sinistra o a destra per confrontare prima e dopo, oppure usa la dissolvenza.
           </p>
           <CompareSlider
             beforeSrc={beforeUrl}
@@ -395,23 +393,10 @@ export function DoneStep({ name, phone, beforeUrl, afterUrl, onBook }) {
           <span className="done-mark" aria-hidden="true"><Check strokeWidth={2.5} /></span>
           <h1 className="h2">Fatto, {firstName}.</h1>
           <p className="fstep-sub">
-            La tua simulazione arriverà su WhatsApp al numero <strong className="nowrap">{phone}</strong>.
+            La tua simulazione è in elaborazione e sarà inviata al numero <strong className="nowrap">{phone}</strong>.
           </p>
         </>
       )}
-
-      <div className="bridge">
-        <h2 className="h3">Vuoi scoprire se Before One è adatto al tuo caso?</h2>
-        <p>Prenota un’analisi con il nostro team: capirai insieme a noi cosa è realistico per te.</p>
-        <a
-          className="btn btn-primary btn-block"
-          href={BOOKING_URL}
-          onClick={onBook}
-          {...(isExternalBooking ? { target: '_blank', rel: 'noreferrer' } : {})}
-        >
-          Prenota la tua analisi
-        </a>
-      </div>
     </div>
   );
 }
