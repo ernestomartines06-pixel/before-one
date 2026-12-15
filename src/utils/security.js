@@ -74,6 +74,36 @@ export function validateEmail(email) {
 }
 
 /**
+ * Valida la città dell'utente (testo libero, senza numeri o link).
+ */
+export function validateCity(city) {
+  if (!city || typeof city !== 'string') return { valid: false, error: 'Inserisci la tua città.' };
+  const trimmed = city.trim().replace(/\s+/g, ' ');
+
+  if (trimmed.length < 2) {
+    return { valid: false, error: 'Inserisci una città valida.' };
+  }
+  if (trimmed.length > 80) {
+    return { valid: false, error: 'Il nome della città è troppo lungo.' };
+  }
+
+  const spamRegex = /(https?:\/\/|www\.|\.com|\.it|\.ru|\.xyz|<|>|\{|\}|bit\.ly|t\.me|@)/i;
+  if (spamRegex.test(trimmed)) {
+    return { valid: false, error: 'Inserisci solo il nome della città (senza link o simboli).' };
+  }
+
+  if (/\d/.test(trimmed)) {
+    return { valid: false, error: 'La città non può contenere numeri.' };
+  }
+
+  if (!/^[\p{L}'’.\-\s()]+$/u.test(trimmed) || (trimmed.match(/\p{L}/gu) || []).length < 2) {
+    return { valid: false, error: 'Inserisci una città valida.' };
+  }
+
+  return { valid: true, error: null };
+}
+
+/**
  * Valida il numero di telefono, con controlli avanzati anti-civetta e prefisso italiano.
  */
 export function validatePhone(prefix, phone) {

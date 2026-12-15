@@ -3,6 +3,7 @@ import {
   isHoneypotTriggered,
   validateName,
   validateEmail,
+  validateCity,
   validatePhone
 } from './security.js';
 
@@ -40,6 +41,16 @@ assert(validateEmail('giulia.rossi@example.it').valid, 'Email valida');
 assert(!validateEmail('').valid, 'Email vuota rifiutata');
 assert(!validateEmail('giulia@').valid, 'Email incompleta rifiutata');
 assert(!validateEmail('giulia.rossi.it').valid, 'Email senza @ rifiutata');
+
+// 2c. Validate City
+assert(validateCity('Milano').valid, 'Città semplice valida');
+assert(validateCity("L'Aquila").valid, 'Città con apostrofo valida');
+assert(validateCity('Reggio Emilia (RE)').valid, 'Città con provincia tra parentesi valida');
+assert(validateCity('Forlì').valid, 'Città con accento valida');
+assert(!validateCity('').valid, 'Città vuota rifiutata');
+assert(!validateCity('M').valid, 'Città di 1 carattere rifiutata');
+assert(!validateCity('Milano 20100').valid, 'Città con numeri rifiutata');
+assert(!validateCity('http://spam.it').valid, 'Città con link rifiutata');
 
 // 3. Validate Phone
 assert(validatePhone('+39', '3401234567').valid, 'Cellulare italiano valido');

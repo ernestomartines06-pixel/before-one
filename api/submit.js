@@ -82,6 +82,7 @@ export async function POST(request) {
     const textFields = [
       'name',
       'email',
+      'city',
       'phone',
       'goal',
       'privacy_consent',

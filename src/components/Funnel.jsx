@@ -3,7 +3,7 @@ import { Camera, Check, ChevronLeft, X, Lock, Loader2 } from 'lucide-react';
 import { GOALS, PRIVACY_URL, TURNSTILE_SITE_KEY } from '../config';
 import Turnstile from './Turnstile';
 import CompareSlider from './CompareSlider';
-import { validateImageFile, validateName, validateEmail, validatePhone } from '../utils/security';
+import { validateImageFile, validateName, validateEmail, validateCity, validatePhone } from '../utils/security';
 
 const PROGRESS = [
   { id: 'photo', label: 'Foto' },
@@ -177,18 +177,20 @@ export function ContactStep({ photoUrl, goal, lead, setLead, onEdit, onSubmit })
   const [touched, setTouched] = useState({});
   const nameValidation = validateName(lead.name);
   const emailValidation = validateEmail(lead.email);
+  const cityValidation = validateCity(lead.city);
   const phoneValidation = validatePhone(lead.prefix, lead.phone);
   const nameOk = nameValidation.valid;
   const emailOk = emailValidation.valid;
+  const cityOk = cityValidation.valid;
   const phoneOk = phoneValidation.valid;
   const turnstileOk = !TURNSTILE_SITE_KEY || Boolean(lead.turnstileToken);
-  const valid = nameOk && emailOk && phoneOk && lead.privacy && turnstileOk;
+  const valid = nameOk && emailOk && cityOk && phoneOk && lead.privacy && turnstileOk;
   const set = (k) => (e) => setLead({ ...lead, [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value });
   const blur = (k) => () => setTouched((t) => ({ ...t, [k]: true }));
 
   const submit = (e) => {
     e.preventDefault();
-    setTouched({ name: true, email: true, phone: true, privacy: true, turnstile: true });
+    setTouched({ name: true, email: true, city: true, phone: true, privacy: true, turnstile: true });
     if (valid) onSubmit();
   };
 
@@ -266,6 +268,22 @@ export function ContactStep({ photoUrl, goal, lead, setLead, onEdit, onSubmit })
           />
           {touched.email && !emailOk && (
             <span className="field-error">{emailValidation.error || 'Inserisci un’email valida.'}</span>
+          )}
+        </label>
+
+        <label className="field">
+          <span className="field-label">Città</span>
+          <input
+            type="text"
+            autoComplete="address-level2"
+            placeholder="Es. Milano"
+            value={lead.city}
+            onChange={set('city')}
+            onBlur={blur('city')}
+            aria-invalid={touched.city && !cityOk}
+          />
+          {touched.city && !cityOk && (
+            <span className="field-error">{cityValidation.error || 'Inserisci la tua città.'}</span>
           )}
         </label>
 

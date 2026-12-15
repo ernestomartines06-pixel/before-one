@@ -23,6 +23,7 @@ export default function App() {
   const [lead, setLead] = useState({
     name: '',
     email: '',
+    city: '',
     prefix: '+39',
     phone: '',
     privacy: false,
@@ -108,6 +109,7 @@ export default function App() {
         const formData = new FormData();
         formData.append('name', lead.name.trim().replace(/\s+/g, ' '));
         formData.append('email', lead.email.trim().toLowerCase());
+        formData.append('city', lead.city.trim().replace(/\s+/g, ' '));
         formData.append('phone', `${lead.prefix}${lead.phone.replace(/\D/g, '')}`);
         formData.append('goal', goal);
         formData.append('privacy_consent', lead.privacy);

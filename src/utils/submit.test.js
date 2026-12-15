@@ -35,11 +35,13 @@ delete process.env.TURNSTILE_SECRET_KEY;
 {
   let forwardedUrl = '';
   let forwardedEmail = '';
+  let forwardedCity = '';
   let forwardedSecret = '';
   let forwardedPhotoName = '';
   global.fetch = async (url, init) => {
     forwardedUrl = url;
     forwardedEmail = init.body.get('email');
+    forwardedCity = init.body.get('city');
     forwardedSecret = init.body.get('secret_token');
     const photo = init.body.get('photo');
     forwardedPhotoName = photo?.name || '';
@@ -49,8 +51,9 @@ delete process.env.TURNSTILE_SECRET_KEY;
   const fd = new FormData();
   fd.append('name', 'Giulia Rossi');
   fd.append('email', 'giulia@example.it');
+  fd.append('city', 'Milano');
   fd.append('phone', '+393331234567');
-  fd.append('goal', 'Pancia');
+  fd.append('goal', '10kg');
   fd.append('honeypot', '');
   fd.append('photo', new Blob(['fake-jpeg-bytes'], { type: 'image/jpeg' }), 'test.jpg');
 
@@ -62,6 +65,7 @@ delete process.env.TURNSTILE_SECRET_KEY;
   assert(json.afterUrl === null, 'Fallback asincrono quando Make risponde Accepted');
   assert(forwardedUrl === 'https://hook.eu1.make.com/test', 'URL Make corretto');
   assert(forwardedEmail === 'giulia@example.it', 'Email inoltrata correttamente');
+  assert(forwardedCity === 'Milano', 'Città inoltrata correttamente');
   assert(forwardedSecret === 'bo_sec_funnel_v1', 'Secret token inserito');
   assert(forwardedPhotoName === 'test.jpg', 'Foto inoltrata con filename');
 }
